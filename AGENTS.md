@@ -187,6 +187,10 @@ markdown; that is asserted in `render-test`). Data sources:
   otherwise justified. Keep it that way: any periodic request to a server you
   want to sleep defeats the sleep.
 
+- **The user's llama.cpp config leaked into our server** → llama.cpp auto-loads
+  `~/.config/llama.cpp/config.ini`; an `api-key` there made every request a 401.
+  No flag disables it, so `serverEnv()` points the server's `XDG_CONFIG_HOME`
+  at a directory with no config. `/etc/llama.cpp/config.ini` still applies.
 - **UTC date in the prompt** → wrong day for the user (fixed: local date).
 - **Busy server judged dead** → `/health` does not answer during generation on a
   single-slot server; jerrito used to spawn a duplicate and could kill a live

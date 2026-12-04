@@ -1440,11 +1440,17 @@ function serverCaps(bin) {
     return { sleepIdle: /--sleep-idle-seconds/.test(help) };
 }
 
+// llama.cpp auto-loads ${XDG_CONFIG_HOME:-~/.config}/llama.cpp/config.ini, and
+// the user's own settings there (an api-key: every request gets a 401) must not
+// reach our server. no flag turns that off, so point it where no config exists.
+// tune our server with "serverArgs" in jerrito's config.json instead
+const serverEnv = () => ({ ...process.env, XDG_CONFIG_HOME: path.join(CACHE_DIR, 'no-user-config') });
+
 function spawnDetached(bin, args) {
     mkdirSync(CACHE_DIR, { recursive: true });
     const fd = openSync(LOG_FILE, 'a');
     try {
-        const child = spawn(bin, args, { detached: true, stdio: ['ignore', fd, fd] });
+        const child = spawn(bin, args, { detached: true, stdio: ['ignore', fd, fd], env: serverEnv() });
         child.unref();
         return child.pid;
     } finally { closeSync(fd); }

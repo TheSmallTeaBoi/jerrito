@@ -75,7 +75,7 @@ cat > "$job/bin/llama-server" <<'FAKE'
 #!/usr/bin/env node
 // minimal llama-server: enough of the API for a jerrito one-shot, plus argv capture
 import http from 'node:http';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync } from 'node:fs';
 const argv = process.argv.slice(2);
 if (argv.includes('--help')) {
   console.log('fake llama-server');
@@ -85,6 +85,9 @@ if (argv.includes('--help')) {
 }
 const port = Number(argv[argv.indexOf('--port') + 1]);
 appendFileSync(process.env.HOME + '/fake-argv.log', argv.join(' ') + '\n');
+// like llama.cpp: the user's config.ini is whatever XDG_CONFIG_HOME leads to
+const ini = (process.env.XDG_CONFIG_HOME || process.env.HOME + '/.config') + '/llama.cpp/config.ini';
+appendFileSync(process.env.HOME + '/fake-ini.log', (existsSync(ini) ? 'loaded' : 'none') + '\n');
 if (process.env.FAKE_PIDFILE) appendFileSync(process.env.FAKE_PIDFILE, process.pid + '\n');
 console.log('fake server on ' + port);      // startup output is the log's first activity
 http.createServer((req, res) => {
@@ -128,6 +131,13 @@ out=$(runj "$h3" "JERRITO_IDLE=7 JERRITO_NO_WATCHDOG=1 FAKE_OLD_BUILD=1")
 hasnt "an old llama-server build is not given the flag" "--sleep-idle-seconds" "$(cat "$h3/fake-argv.log" 2>/dev/null)"
 has "an old build still starts and answers" "fake answer" "$out"
 stopj "$h3"
+
+# a user's own llama.cpp config (say, an api-key) must not reach our server,
+# whether it is found through HOME or through XDG_CONFIG_HOME
+h7="$job/h7"; mkdir -p "$h7/.config/llama.cpp"; printf '[*]\napi-key = secret\n' > "$h7/.config/llama.cpp/config.ini"
+runj "$h7" "JERRITO_NO_WATCHDOG=1 XDG_CONFIG_HOME=$h7/.config" >/dev/null
+has "the user's llama.cpp config.ini is not loaded" "none" "$(cat "$h7/fake-ini.log" 2>/dev/null)"
+stopj "$h7"
 
 echo
 echo "== watchdog: an idle server gets out of the way =="

@@ -210,6 +210,9 @@ Everything is overridable in `~/.config/jerrito/config.json`:
 }
 ```
 
+Your own `~/.config/llama.cpp/config.ini` is ignored by the server jerrito
+starts, so use `serverArgs` above to pass it extra flags.
+
 Bring your own server instead (ollama, LM Studio, a remote box) and nothing is
 spawned or downloaded:
 
