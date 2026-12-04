@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run all jerrito tests.
-#   ./test/run.sh              everything (~3-5 min, incl. a 1.5 GB model download)
+#   ./test/run.sh              everything (~3-5 min, incl. a 2.2 GB model download)
 #   SKIP_DOWNLOAD=1 ...        skip the download test (~40 s)
 #   JERRITO_TEST_MODEL=...      use a specific .gguf for the seeded-cache tests
 set -u

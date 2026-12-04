@@ -1229,7 +1229,7 @@ const CONFIG_FILE = path.join(HOME, '.config/jerrito/config.json');
 const LOCK_FILE = path.join(CACHE_DIR, 'server.lock');
 
 // one-time migration from the pre-rename name (~/.cache/helper): move the
-// 1.5 GB model and server state instead of re-downloading. best-effort — an
+// 2.2 GB model and server state instead of re-downloading. best-effort — an
 // old server keeps running either way; `jerrito --stop` then restarts it
 function migrateFromHelper() {
     for (const [from, to] of [
@@ -1246,9 +1246,9 @@ function migrateFromHelper() {
 migrateFromHelper();
 
 const RECOMMENDED = {
-    name: 'Sharp-MiniCPM5-2B-Q4_K_S.gguf',
-    url: 'https://huggingface.co/peculiar-ragdoll/Sharp-MiniCPM5-2B-GGUF/resolve/main/Sharp-MiniCPM5-2B-Q4_K_S.gguf',
-    bytes: 1516390912,
+    name: 'Sharp-MiniCPM5-2B-Q6_K_XL.gguf',
+    url: 'https://huggingface.co/peculiar-ragdoll/Sharp-MiniCPM5-2B-GGUF/resolve/main/Sharp-MiniCPM5-2B-Q6_K_XL.gguf',
+    bytes: 2198473216,
     args: ['--jinja'],
     sampling: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0 },
 };
@@ -1694,7 +1694,7 @@ async function ensureServer() {
     // 2. a server we started earlier is still warm: reuse it (alive pid wins)
     if (await adoptExisting()) return;
 
-    // 3. take the start lock (the model may need a 1.5 GB download)
+    // 3. take the start lock (the model may need a 2.2 GB download)
     if (!acquireLock()) {
         if (lockAge() > 900000) releaseLock();          // stale lock (crashed starter), take over
         if (!acquireLock()) {

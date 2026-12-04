@@ -157,9 +157,9 @@ On first use, in order:
    instruct/tool-capable build; `.gguf` files that look like base/3D/vision/
    embedding weights are skipped, and anything under 400 MB is ignored.
 3. **Download** — nothing suitable on disk? It fetches
-   `Sharp-MiniCPM5-2B-Q4_K_S.gguf` (1.5 GB) once to `~/.cache/jerrito/models/`,
-   with a progress bar. That model was the best small model at tool routing in
-   testing, and its recommended sampling (`temp 1.0, top_p .95, top_k 20,
+   `Sharp-MiniCPM5-2B-Q6_K_XL.gguf` (2.2 GB) once to `~/.cache/jerrito/models/`,
+   with a progress bar. That model (as Q4_K_S) was the best small model at tool
+   routing in testing, and its recommended sampling (`temp 1.0, top_p .95, top_k 20,
    min_p 0`) plus `--jinja` are applied automatically.
 4. **Start** — two `j` calls at the same time take a short lock, so they
    wait for one server instead of racing on the model download or starting two.
@@ -474,7 +474,8 @@ dev shell provides), CPU only, 10 threads. Each of these ran the read / search /
 fetch / dir-listing tests end to end:
 
 - **Sharp-MiniCPM5-2B Q4_K_S** — the best of the three at tool routing, and the
-  auto-download default. Answers in ~1s warm, ~8s cold, and reads the file
+  auto-download default is now its Q6_K_XL quant. Answers in ~1s warm, ~8s
+  cold, and reads the file
   before answering. Needs `--jinja` and its openbmb sampling preset, both
   applied automatically. Keep `min_p` at 0: llama.cpp's 0.05 default traps this
   model in repetition loops.
@@ -492,7 +493,7 @@ If a prompt does overflow, jerrito halves the history budget and retries once.
 ## Tests
 
 ```bash
-nix develop -c ./test/run.sh   # everything, ~5 min (incl. a 1.5 GB download)
+nix develop -c ./test/run.sh   # everything, ~5 min (incl. a 2.2 GB download)
 SKIP_DOWNLOAD=1 ./test/run.sh  # ~60 s, no download (inside the dev shell)
 JERRITO_TEST_MODEL=/path/x.gguf ./test/run.sh
 ```
@@ -518,7 +519,7 @@ Prompt invariants, the frozen-build trap and the test map are written down in
 
 ## Disclaimers
 
-- **Answers can be wrong.** The model is 2 B parameters and quantised to 4 bits.
+- **Answers can be wrong.** The model is 2 B parameters and quantised to 6 bits.
   It is told to say where an answer came from, not to be right. Verify anything
   that matters, especially commands, flags and versions.
 - **`web_search` is scraping.** It goes through 4get (or SearXNG/DDG/Brave),
@@ -527,7 +528,7 @@ Prompt invariants, the frozen-build trap and the test map are written down in
 - **`web_fetch` makes outbound requests** to whatever URL the model asks for,
   and sends those pages to the model. Do not point it at things you would not
   paste into a chat window.
-- **First run downloads ~1.5 GB** of GGUF weights from Hugging Face into
+- **First run downloads ~2.2 GB** of GGUF weights from Hugging Face into
   `~/.cache/jerrito/models/`.
 - **It has no shell tool** by design: it prints commands, it does not run them.
   Still, a suggested command is just text — check it before running it.

@@ -11,7 +11,7 @@ changing the prompt, the tool loop, or how the thing is packaged.
 
 ```bash
 nix develop -c ./test/run.sh        # all suites (needs the dev shell for llama-server)
-SKIP_DOWNLOAD=1 ./test/run.sh       # skip the 1.5 GB model-download suite
+SKIP_DOWNLOAD=1 ./test/run.sh       # skip the 2.2 GB model-download suite
 nix develop -c j "question"         # dev shell wrapper always runs the live file
 j --status                          # model server + which copy of jerrito.mjs is running
 j --instances                       # 4get search instances in use (add: refresh)
@@ -50,7 +50,7 @@ Tracked: `jerrito.mjs`, `README.md`, `AGENTS.md`, `LICENSE`, `flake.nix`,
 - `flake.lock` **is the pin**. It floats on `nixos-unstable`; only move it on
   purpose (`nix flake update`), in its own commit, with the test suite green.
 - Not tracked, and should not be: `.direnv/` (generated shell), `.pi/` (agent
-  scratch), `result` (build output), `*.gguf`/`*.part` (1.5 GB of weights, they
+  scratch), `result` (build output), `*.gguf`/`*.part` (2.2 GB of weights, they
   live in `~/.cache/jerrito/models/`).
 - Nothing in the repo may depend on this machine: no absolute paths, no
   `/nix/store` scanning, no "it works because I have X installed". Tests must
